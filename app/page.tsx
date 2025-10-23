@@ -2,16 +2,17 @@ import { StatCard } from "@/components/stat-card"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { RegimeBadge } from "@/components/regime-badge"
-import { mockDashboardStats, mockPositionsWithPair, mockAlerts, mockPairsWithStats } from "@/lib/mock-data"
+import { getDashboardStats, getRecentPositions, getRecentAlerts, getAllPairs } from "@/lib/data-service"
 import { TrendingUp, Activity, DollarSign, Target, AlertTriangle, GitCompare, BarChart3 } from "lucide-react"
 import { formatDistanceToNow } from "date-fns"
 import Link from "next/link"
 
-export default function DashboardPage() {
-  const stats = mockDashboardStats
-  const recentPositions = mockPositionsWithPair.slice(0, 5)
-  const recentAlerts = mockAlerts.slice(0, 5)
-  const topPairs = mockPairsWithStats.slice(0, 4)
+export default async function DashboardPage() {
+  const stats = await getDashboardStats()
+  const recentPositions = await getRecentPositions(5)
+  const recentAlerts = await getRecentAlerts(5)
+  const allPairs = await getAllPairs()
+  const topPairs = allPairs.slice(0, 4)
 
   return (
     <div className="container mx-auto p-6 space-y-6">
