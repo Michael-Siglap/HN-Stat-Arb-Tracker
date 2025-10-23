@@ -1,0 +1,124 @@
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { RegimeBadge } from "@/components/regime-badge"
+import type { PairWithStats } from "@/types/database"
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
+import { generateTimeSeriesData } from "@/lib/mock-data"
+import { TrendingUp, TrendingDown } from "lucide-react"
+
+interface PairDetailsCardProps {
+  pair: PairWithStats
+}
+
+export function PairDetailsCard({ pair }: PairDetailsCardProps) {
+  const timeSeriesData = generateTimeSeriesData(7)
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle className="font-mono text-xl">
+              {pair.symbol_a}/{pair.symbol_b}
+            </CardTitle>
+            <CardDescription className="mt-1">
+              {pair.total_positions} positions • {pair.open_positions} open
+            </CardDescription>
+          </div>
+          <RegimeBadge regime={pair.current_regime} />
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* Key Metrics */}
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <div className="text-xs text-muted-foreground">Current Z-Score</div>
+            <div className="flex items-center gap-1 mt-1">
+              {pair.last_z_score > 0 ? (
+                <TrendingUp className="w-4 h-4 text-green-400" />
+              ) : (
+                <TrendingDown className="w-4 h-4 text-red-400" />
+              )}
+              <span className="text-lg font-bold font-mono">{pair.last_z_score.toFixed(2)}</span>
+            </div>
+          </div>
+          <div>
+            <div className="text-xs text-muted-foreground">Correlation</div>
+            <div className="text-lg font-bold font-mono mt-1">{pair.current_correlation.toFixed(3)}</div>
+          </div>
+          <div>
+            <div className="text-xs text-muted-foreground">Hedge Ratio</div>
+            <div className="text-lg font-bold font-mono mt-1">{pair.hedge_ratio.toFixed(2)}</div>
+          </div>
+          <div>
+            <div className="text-xs text-muted-foreground">Half-Life</div>
+            <div className="text-lg font-bold font-mono mt-1">{pair.half_life.toFixed(1)}h</div>
+          </div>
+        </div>
+
+        {/* Performance Metrics */}
+        <div className="pt-4 border-t border-border">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <div className="text-xs text-muted-foreground">Total P&L</div>
+              <div
+                className={`text-lg font-bold font-mono mt-1 ${
+                  pair.total_pnl >= 0 ? "text-green-400" : "text-red-400"
+                }`}
+              >
+                ${pair.total_pnl.toFixed(2)}
+              </div>
+            </div>
+            <div>
+              <div className="text-xs text-muted-foreground">Win Rate</div>
+              <div className="text-lg font-bold font-mono mt-1">{pair.win_rate.toFixed(0)}%</div>
+            </div>
+          </div>
+        </div>
+
+        {/* Z-Score Chart */}
+        <div className="pt-4 border-t border-border">
+          <div className="text-xs text-muted-foreground mb-2">Z-Score (7 days)</div>
+          <ResponsiveContainer width="100%" height={120}>
+            <LineChart data={timeSeriesData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+              <XAxis
+                dataKey="timestamp"
+                tickFormatter={(value) =>
+                  new Date(value).toLocaleDateString(undefined, { month: "short", day: "numeric" })
+                }
+                stroke="hsl(var(--muted-foreground))"
+                fontSize={10}
+              />
+              <YAxis stroke="hsl(var(--muted-foreground))" fontSize={10} />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: "hsl(var(--popover))",
+                  border: "1px solid hsl(var(--border))",
+                  borderRadius: "6px",
+                }}
+                labelFormatter={(value) => new Date(value).toLocaleString()}
+              />
+              <Line type="monotone" dataKey="z_score" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
+              <Line
+                type="monotone"
+                dataKey={() => 2}
+                stroke="hsl(var(--destructive))"
+                strokeWidth={1}
+                strokeDasharray="3 3"
+                dot={false}
+              />
+              <Line
+                type="monotone"
+                dataKey={() => -2}
+                stroke="hsl(var(--destructive))"
+                strokeWidth={1}
+                strokeDasharray="3 3"
+                dot={false}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
