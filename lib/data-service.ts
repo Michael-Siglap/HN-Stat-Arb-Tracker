@@ -386,6 +386,20 @@ export async function getRecentPositions(limit = 10) {
         )
       `
       )
+      .order("entry_time", { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      console.error("Error fetching recent positions:", error);
+      return [];
+    }
+
+    return data || [];
+  } catch (error) {
+    console.error("Error in getRecentPositions:", error);
+    return [];
+  }
+}
 
 export async function getAllAlerts() {
   // Since no alerts table in the provided schema, return empty array for now
