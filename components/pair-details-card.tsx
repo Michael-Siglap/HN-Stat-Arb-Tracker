@@ -1,16 +1,49 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { RegimeBadge } from "@/components/regime-badge"
-import type { PairWithStats } from "@/types/database"
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts"
-import { generateTimeSeriesData } from "@/lib/mock-data"
-import { TrendingUp, TrendingDown } from "lucide-react"
+"use client";
+
+import { RegimeBadge } from "@/components/regime-badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import type { PairWithStats } from "@/types/database";
+import { TrendingDown, TrendingUp } from "lucide-react";
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 interface PairDetailsCardProps {
-  pair: PairWithStats
+  pair: PairWithStats;
+}
+
+// Generate sample time series data for now (can be replaced with real data later)
+function generateSampleTimeSeriesData(days = 7) {
+  const data = [];
+  const now = new Date();
+
+  for (let i = days; i >= 0; i--) {
+    const date = new Date(now);
+    date.setDate(date.getDate() - i);
+
+    data.push({
+      timestamp: date.toISOString(),
+      z_score: (Math.random() - 0.5) * 4,
+    });
+  }
+
+  return data;
 }
 
 export function PairDetailsCard({ pair }: PairDetailsCardProps) {
-  const timeSeriesData = generateTimeSeriesData(7)
+  const timeSeriesData = generateSampleTimeSeriesData(7);
 
   return (
     <Card>
@@ -38,20 +71,28 @@ export function PairDetailsCard({ pair }: PairDetailsCardProps) {
               ) : (
                 <TrendingDown className="w-4 h-4 text-red-400" />
               )}
-              <span className="text-lg font-bold font-mono">{pair.last_z_score.toFixed(2)}</span>
+              <span className="text-lg font-bold font-mono">
+                {pair.last_z_score.toFixed(2)}
+              </span>
             </div>
           </div>
           <div>
             <div className="text-xs text-muted-foreground">Correlation</div>
-            <div className="text-lg font-bold font-mono mt-1">{pair.current_correlation.toFixed(3)}</div>
+            <div className="text-lg font-bold font-mono mt-1">
+              {pair.current_correlation.toFixed(3)}
+            </div>
           </div>
           <div>
             <div className="text-xs text-muted-foreground">Hedge Ratio</div>
-            <div className="text-lg font-bold font-mono mt-1">{pair.hedge_ratio.toFixed(2)}</div>
+            <div className="text-lg font-bold font-mono mt-1">
+              {pair.hedge_ratio.toFixed(2)}
+            </div>
           </div>
           <div>
             <div className="text-xs text-muted-foreground">Half-Life</div>
-            <div className="text-lg font-bold font-mono mt-1">{pair.half_life.toFixed(1)}h</div>
+            <div className="text-lg font-bold font-mono mt-1">
+              {pair.half_life.toFixed(1)}h
+            </div>
           </div>
         </div>
 
@@ -70,21 +111,31 @@ export function PairDetailsCard({ pair }: PairDetailsCardProps) {
             </div>
             <div>
               <div className="text-xs text-muted-foreground">Win Rate</div>
-              <div className="text-lg font-bold font-mono mt-1">{pair.win_rate.toFixed(0)}%</div>
+              <div className="text-lg font-bold font-mono mt-1">
+                {pair.win_rate.toFixed(0)}%
+              </div>
             </div>
           </div>
         </div>
 
         {/* Z-Score Chart */}
         <div className="pt-4 border-t border-border">
-          <div className="text-xs text-muted-foreground mb-2">Z-Score (7 days)</div>
+          <div className="text-xs text-muted-foreground mb-2">
+            Z-Score (7 days)
+          </div>
           <ResponsiveContainer width="100%" height={120}>
             <LineChart data={timeSeriesData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="hsl(var(--border))"
+              />
               <XAxis
                 dataKey="timestamp"
                 tickFormatter={(value) =>
-                  new Date(value).toLocaleDateString(undefined, { month: "short", day: "numeric" })
+                  new Date(value).toLocaleDateString(undefined, {
+                    month: "short",
+                    day: "numeric",
+                  })
                 }
                 stroke="hsl(var(--muted-foreground))"
                 fontSize={10}
@@ -98,7 +149,13 @@ export function PairDetailsCard({ pair }: PairDetailsCardProps) {
                 }}
                 labelFormatter={(value) => new Date(value).toLocaleString()}
               />
-              <Line type="monotone" dataKey="z_score" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
+              <Line
+                type="monotone"
+                dataKey="z_score"
+                stroke="hsl(var(--primary))"
+                strokeWidth={2}
+                dot={false}
+              />
               <Line
                 type="monotone"
                 dataKey={() => 2}
@@ -120,5 +177,5 @@ export function PairDetailsCard({ pair }: PairDetailsCardProps) {
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }

@@ -1,28 +1,52 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { mockPositionsWithPair } from "@/lib/mock-data"
-import { TrendingUp, TrendingDown } from "lucide-react"
-import { PositionDetailsCard } from "@/components/position-details-card"
+import { PositionDetailsCard } from "@/components/position-details-card";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { getRecentPositions } from "@/lib/data-service";
+import { TrendingDown, TrendingUp } from "lucide-react";
 
-export default function PositionsPage() {
-  const allPositions = mockPositionsWithPair
-  const openPositions = allPositions.filter((p) => p.status === "open")
-  const closedPositions = allPositions.filter((p) => p.status === "closed")
+export default async function PositionsPage() {
+  const allPositions = await getRecentPositions(50);
+  const openPositions = allPositions.filter((p) => p.is_open === true);
+  const closedPositions = allPositions.filter((p) => p.is_open === false);
 
-  const totalPnL = allPositions.reduce((sum, p) => sum + (p.pnl || 0), 0)
-  const openPnL = openPositions.reduce((sum, p) => sum + (p.pnl || 0), 0)
-  const closedPnL = closedPositions.reduce((sum, p) => sum + (p.pnl || 0), 0)
-  const winningPositions = closedPositions.filter((p) => (p.pnl || 0) > 0)
-  const winRate = closedPositions.length > 0 ? (winningPositions.length / closedPositions.length) * 100 : 0
+  const totalPnL = allPositions.reduce(
+    (sum, p) => sum + (p.realized_pnl || 0) + (p.unrealized_pnl || 0),
+    0
+  );
+  const openPnL = openPositions.reduce(
+    (sum, p) => sum + (p.unrealized_pnl || 0),
+    0
+  );
+  const closedPnL = closedPositions.reduce(
+    (sum, p) => sum + (p.realized_pnl || 0),
+    0
+  );
+  const winningPositions = closedPositions.filter(
+    (p) => (p.realized_pnl || 0) > 0
+  );
+  const winRate =
+    closedPositions.length > 0
+      ? (winningPositions.length / closedPositions.length) * 100
+      : 0;
 
   return (
     <div className="container mx-auto p-6 space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Positions Monitor</h1>
-          <p className="text-muted-foreground mt-1">Track and manage all trading positions</p>
+          <h1 className="text-3xl font-bold tracking-tight">
+            Positions Monitor
+          </h1>
+          <p className="text-muted-foreground mt-1">
+            Track and manage all trading positions
+          </p>
         </div>
       </div>
 
@@ -30,19 +54,29 @@ export default function PositionsPage() {
       <div className="grid gap-4 md:grid-cols-5">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Positions</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Total Positions
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{allPositions.length}</div>
-            <p className="text-xs text-muted-foreground mt-1">{openPositions.length} currently open</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              {openPositions.length} currently open
+            </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total P&L</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Total P&L
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className={`text-2xl font-bold ${totalPnL >= 0 ? "text-green-400" : "text-red-400"}`}>
+            <div
+              className={`text-2xl font-bold ${
+                totalPnL >= 0 ? "text-green-400" : "text-red-400"
+              }`}
+            >
               ${totalPnL.toFixed(2)}
             </div>
             <p className="text-xs text-muted-foreground mt-1">All time</p>
@@ -50,10 +84,16 @@ export default function PositionsPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Open P&L</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Open P&L
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className={`text-2xl font-bold ${openPnL >= 0 ? "text-green-400" : "text-red-400"}`}>
+            <div
+              className={`text-2xl font-bold ${
+                openPnL >= 0 ? "text-green-400" : "text-red-400"
+              }`}
+            >
               ${openPnL.toFixed(2)}
             </div>
             <p className="text-xs text-muted-foreground mt-1">Unrealized</p>
@@ -61,10 +101,16 @@ export default function PositionsPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Closed P&L</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Closed P&L
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className={`text-2xl font-bold ${closedPnL >= 0 ? "text-green-400" : "text-red-400"}`}>
+            <div
+              className={`text-2xl font-bold ${
+                closedPnL >= 0 ? "text-green-400" : "text-red-400"
+              }`}
+            >
               ${closedPnL.toFixed(2)}
             </div>
             <p className="text-xs text-muted-foreground mt-1">Realized</p>
@@ -72,7 +118,9 @@ export default function PositionsPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Win Rate</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Win Rate
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{winRate.toFixed(1)}%</div>
@@ -86,9 +134,13 @@ export default function PositionsPage() {
       {/* Positions Tabs */}
       <Tabs defaultValue="all" className="space-y-4">
         <TabsList>
-          <TabsTrigger value="all">All Positions ({allPositions.length})</TabsTrigger>
+          <TabsTrigger value="all">
+            All Positions ({allPositions.length})
+          </TabsTrigger>
           <TabsTrigger value="open">Open ({openPositions.length})</TabsTrigger>
-          <TabsTrigger value="closed">Closed ({closedPositions.length})</TabsTrigger>
+          <TabsTrigger value="closed">
+            Closed ({closedPositions.length})
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="all" className="space-y-4">
@@ -107,7 +159,9 @@ export default function PositionsPage() {
           <Card>
             <CardHeader>
               <CardTitle>Open Positions</CardTitle>
-              <CardDescription>Currently active positions with unrealized P&L</CardDescription>
+              <CardDescription>
+                Currently active positions with unrealized P&L
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <PositionsTable positions={openPositions} />
@@ -119,7 +173,9 @@ export default function PositionsPage() {
           <Card>
             <CardHeader>
               <CardTitle>Closed Positions</CardTitle>
-              <CardDescription>Historical positions with realized P&L</CardDescription>
+              <CardDescription>
+                Historical positions with realized P&L
+              </CardDescription>
             </CardHeader>
             <CardContent>
               <PositionsTable positions={closedPositions} />
@@ -138,12 +194,16 @@ export default function PositionsPage() {
         </div>
       </div>
     </div>
-  )
+  );
 }
 
-function PositionsTable({ positions }: { positions: typeof mockPositionsWithPair }) {
+function PositionsTable({ positions }: { positions: any[] }) {
   if (positions.length === 0) {
-    return <div className="text-center py-8 text-muted-foreground">No positions found</div>
+    return (
+      <div className="text-center py-8 text-muted-foreground">
+        No positions found
+      </div>
+    );
   }
 
   return (
@@ -151,27 +211,51 @@ function PositionsTable({ positions }: { positions: typeof mockPositionsWithPair
       <table className="w-full">
         <thead>
           <tr className="border-b border-border">
-            <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Pair</th>
-            <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Status</th>
-            <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">Entry Z</th>
-            <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">Exit Z</th>
-            <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">Qty A</th>
-            <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">Qty B</th>
-            <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">Entry Price A</th>
-            <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">Entry Price B</th>
-            <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">P&L</th>
-            <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">Duration</th>
+            <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">
+              Pair
+            </th>
+            <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">
+              Status
+            </th>
+            <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">
+              Entry Z
+            </th>
+            <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">
+              Exit Z
+            </th>
+            <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">
+              Qty A
+            </th>
+            <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">
+              Qty B
+            </th>
+            <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">
+              Entry Price A
+            </th>
+            <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">
+              Entry Price B
+            </th>
+            <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">
+              P&L
+            </th>
+            <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">
+              Duration
+            </th>
           </tr>
         </thead>
         <tbody>
           {positions.map((position) => {
             const duration = position.exit_time
-              ? new Date(position.exit_time).getTime() - new Date(position.entry_time).getTime()
-              : Date.now() - new Date(position.entry_time).getTime()
-            const hours = Math.floor(duration / (1000 * 60 * 60))
+              ? new Date(position.exit_time).getTime() -
+                new Date(position.entry_time).getTime()
+              : Date.now() - new Date(position.entry_time).getTime();
+            const hours = Math.floor(duration / (1000 * 60 * 60));
 
             return (
-              <tr key={position.id} className="border-b border-border/50 hover:bg-accent/50">
+              <tr
+                key={position.id}
+                className="border-b border-border/50 hover:bg-accent/50"
+              >
                 <td className="py-3 px-4">
                   <div className="font-mono font-semibold text-sm">
                     {position.pair.symbol_a}/{position.pair.symbol_b}
@@ -196,14 +280,26 @@ function PositionsTable({ positions }: { positions: typeof mockPositionsWithPair
                     ) : (
                       <TrendingDown className="w-3 h-3 text-red-400" />
                     )}
-                    <span className="font-mono text-sm">{position.entry_z_score.toFixed(2)}</span>
+                    <span className="font-mono text-sm">
+                      {position.entry_z_score.toFixed(2)}
+                    </span>
                   </div>
                 </td>
-                <td className="py-3 px-4 text-right font-mono text-sm">{position.exit_z_score?.toFixed(2) || "-"}</td>
-                <td className="py-3 px-4 text-right font-mono text-sm">{position.quantity_a}</td>
-                <td className="py-3 px-4 text-right font-mono text-sm">{position.quantity_b}</td>
-                <td className="py-3 px-4 text-right font-mono text-sm">${position.entry_price_a.toLocaleString()}</td>
-                <td className="py-3 px-4 text-right font-mono text-sm">${position.entry_price_b.toLocaleString()}</td>
+                <td className="py-3 px-4 text-right font-mono text-sm">
+                  {position.exit_z_score?.toFixed(2) || "-"}
+                </td>
+                <td className="py-3 px-4 text-right font-mono text-sm">
+                  {position.quantity_a}
+                </td>
+                <td className="py-3 px-4 text-right font-mono text-sm">
+                  {position.quantity_b}
+                </td>
+                <td className="py-3 px-4 text-right font-mono text-sm">
+                  ${position.entry_price_a.toLocaleString()}
+                </td>
+                <td className="py-3 px-4 text-right font-mono text-sm">
+                  ${position.entry_price_b.toLocaleString()}
+                </td>
                 <td
                   className={`py-3 px-4 text-right font-mono text-sm font-semibold ${
                     (position.pnl || 0) >= 0 ? "text-green-400" : "text-red-400"
@@ -211,12 +307,14 @@ function PositionsTable({ positions }: { positions: typeof mockPositionsWithPair
                 >
                   {position.pnl ? `$${position.pnl.toFixed(2)}` : "-"}
                 </td>
-                <td className="py-3 px-4 text-right text-sm text-muted-foreground">{hours}h</td>
+                <td className="py-3 px-4 text-right text-sm text-muted-foreground">
+                  {hours}h
+                </td>
               </tr>
-            )
+            );
           })}
         </tbody>
       </table>
     </div>
-  )
+  );
 }

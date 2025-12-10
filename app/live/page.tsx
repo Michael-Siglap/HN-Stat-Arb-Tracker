@@ -1,32 +1,39 @@
-"use client"
+"use client";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { RegimeBadge } from "@/components/regime-badge"
-import { mockPairsWithStats, generateTimeSeriesData } from "@/lib/mock-data"
-import { Activity, TrendingUp, TrendingDown, RefreshCw } from "lucide-react"
-import { LineChart, Line, ResponsiveContainer } from "recharts"
-import { useState, useEffect } from "react"
-import { Button } from "@/components/ui/button"
-import { formatDistanceToNow } from "date-fns"
+import { RegimeBadge } from "@/components/regime-badge";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { getAllPairs } from "@/lib/data-service";
+import { formatDistanceToNow } from "date-fns";
+import { Activity, RefreshCw, TrendingDown, TrendingUp } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Line, LineChart, ResponsiveContainer } from "recharts";
 
 export default function LiveMonitorPage() {
-  const [lastUpdate, setLastUpdate] = useState(new Date())
-  const [isLive, setIsLive] = useState(true)
+  const [lastUpdate, setLastUpdate] = useState(new Date());
+  const [isLive, setIsLive] = useState(false); // Changed to false since real-time isn't implemented
+  const [pairs, setPairs] = useState<any[]>([]);
 
-  // Simulate real-time updates
+  // Simulate data fetching - in real implementation this would be real-time
   useEffect(() => {
-    if (!isLive) return
+    const fetchPairs = async () => {
+      try {
+        const pairsData = await getAllPairs();
+        setPairs(pairsData);
+      } catch (error) {
+        console.error("Failed to fetch pairs:", error);
+      }
+    };
 
-    const interval = setInterval(() => {
-      setLastUpdate(new Date())
-    }, 5000)
-
-    return () => clearInterval(interval)
-  }, [isLive])
-
-  const pairs = mockPairsWithStats
-  const recentData = generateTimeSeriesData(1)
+    fetchPairs();
+  }, []);
 
   return (
     <div className="container mx-auto p-6 space-y-6">
@@ -37,17 +44,30 @@ export default function LiveMonitorPage() {
             <Activity className="w-8 h-8 text-primary" />
             Live Monitor
           </h1>
-          <p className="text-muted-foreground mt-1">Real-time z-score and correlation tracking</p>
+          <p className="text-muted-foreground mt-1">
+            Real-time z-score and correlation tracking
+          </p>
         </div>
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
-            <div className={`w-2 h-2 rounded-full ${isLive ? "bg-green-400 animate-pulse" : "bg-gray-400"}`} />
+            <div
+              className={`w-2 h-2 rounded-full ${
+                isLive ? "bg-green-400 animate-pulse" : "bg-gray-400"
+              }`}
+            />
             <span className="text-sm text-muted-foreground">
-              {isLive ? "Live" : "Paused"} • Updated {lastUpdate.toLocaleTimeString()}
+              {isLive ? "Live" : "Paused"} • Updated{" "}
+              {lastUpdate.toLocaleTimeString()}
             </span>
           </div>
-          <Button variant="outline" size="sm" onClick={() => setIsLive(!isLive)}>
-            <RefreshCw className={`w-4 h-4 mr-2 ${isLive ? "animate-spin" : ""}`} />
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setIsLive(!isLive)}
+          >
+            <RefreshCw
+              className={`w-4 h-4 mr-2 ${isLive ? "animate-spin" : ""}`}
+            />
             {isLive ? "Pause" : "Resume"}
           </Button>
         </div>
@@ -56,36 +76,47 @@ export default function LiveMonitorPage() {
       {/* Live Z-Score Grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {pairs.map((pair) => {
-          const isExtreme = Math.abs(pair.last_z_score) > 2
-          const isEntry = Math.abs(pair.last_z_score) > 1.5
+          const isExtreme = Math.abs(pair.latest_zscore || 0) > 2;
+          const isEntry = Math.abs(pair.latest_zscore || 0) > 1.5;
 
           return (
-            <Card key={pair.id} className={isExtreme ? "border-red-500/50 shadow-lg shadow-red-500/10" : ""}>
+            <Card
+              key={pair.id}
+              className={
+                isExtreme ? "border-red-500/50 shadow-lg shadow-red-500/10" : ""
+              }
+            >
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                   <CardTitle className="font-mono text-lg">
-                    {pair.symbol_a}/{pair.symbol_b}
+                    {pair.symbol_1}/{pair.symbol_2}
                   </CardTitle>
-                  <RegimeBadge regime={pair.current_regime} />
+                  <RegimeBadge regime={pair.regime || "stable"} />
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
                 {/* Z-Score Display */}
                 <div className="flex items-center justify-between p-4 rounded-lg bg-accent/50">
                   <div className="flex items-center gap-2">
-                    {pair.last_z_score > 0 ? (
+                    {(pair.latest_zscore || 0) > 0 ? (
                       <TrendingUp className="w-5 h-5 text-green-400" />
                     ) : (
                       <TrendingDown className="w-5 h-5 text-red-400" />
                     )}
-                    <span className="text-sm text-muted-foreground">Z-Score</span>
+                    <span className="text-sm text-muted-foreground">
+                      Z-Score
+                    </span>
                   </div>
                   <div
                     className={`text-2xl font-bold font-mono ${
-                      isExtreme ? "text-red-400 animate-pulse" : isEntry ? "text-yellow-400" : ""
+                      isExtreme
+                        ? "text-red-400 animate-pulse"
+                        : isEntry
+                        ? "text-yellow-400"
+                        : ""
                     }`}
                   >
-                    {pair.last_z_score.toFixed(2)}
+                    {(pair.latest_zscore || 0).toFixed(2)}
                   </div>
                 </div>
 
@@ -106,27 +137,43 @@ export default function LiveMonitorPage() {
                 {/* Key Metrics */}
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <div className="text-xs text-muted-foreground">Correlation</div>
-                    <div className="font-mono font-semibold mt-1">{pair.current_correlation.toFixed(3)}</div>
+                    <div className="text-xs text-muted-foreground">
+                      Correlation
+                    </div>
+                    <div className="font-mono font-semibold mt-1">
+                      {(pair.correlation || 0).toFixed(3)}
+                    </div>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">Hedge Ratio</div>
-                    <div className="font-mono font-semibold mt-1">{pair.hedge_ratio.toFixed(2)}</div>
+                    <div className="text-xs text-muted-foreground">
+                      Hedge Ratio
+                    </div>
+                    <div className="font-mono font-semibold mt-1">
+                      {(pair.hedge_ratio || 0).toFixed(2)}
+                    </div>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">Half-Life</div>
-                    <div className="font-mono font-semibold mt-1">{pair.half_life.toFixed(1)}h</div>
+                    <div className="text-xs text-muted-foreground">
+                      Half-Life
+                    </div>
+                    <div className="font-mono font-semibold mt-1">
+                      {(pair.half_life || 0).toFixed(1)}h
+                    </div>
                   </div>
                   <div>
-                    <div className="text-xs text-muted-foreground">Open Positions</div>
-                    <div className="font-mono font-semibold mt-1">{pair.open_positions}</div>
+                    <div className="text-xs text-muted-foreground">
+                      Open Positions
+                    </div>
+                    <div className="font-mono font-semibold mt-1">
+                      {pair.open_positions}
+                    </div>
                   </div>
                 </div>
 
                 {/* Mini Chart */}
                 <div className="pt-2">
                   <ResponsiveContainer width="100%" height={80}>
-                    <LineChart data={generateTimeSeriesData(7)}>
+                    <LineChart data={[]}>
                       <Line
                         type="monotone"
                         dataKey="z_score"
@@ -155,7 +202,7 @@ export default function LiveMonitorPage() {
                 </div>
               </CardContent>
             </Card>
-          )
+          );
         })}
       </div>
 
@@ -196,23 +243,37 @@ export default function LiveMonitorPage() {
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }
 
-function LiveFeedItem({ time, message, type }: { time: Date; message: string; type: string }) {
+function LiveFeedItem({
+  time,
+  message,
+  type,
+}: {
+  time: Date;
+  message: string;
+  type: string;
+}) {
   const typeConfig = {
     critical: "bg-red-500/10 border-l-red-500",
     warning: "bg-yellow-500/10 border-l-yellow-500",
     info: "bg-blue-500/10 border-l-blue-500",
     success: "bg-green-500/10 border-l-green-500",
-  }
+  };
 
   return (
-    <div className={`p-3 rounded-lg border-l-4 ${typeConfig[type as keyof typeof typeConfig]}`}>
+    <div
+      className={`p-3 rounded-lg border-l-4 ${
+        typeConfig[type as keyof typeof typeConfig]
+      }`}
+    >
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium">{message}</p>
-        <span className="text-xs text-muted-foreground">{formatDistanceToNow(time, { addSuffix: true })}</span>
+        <span className="text-xs text-muted-foreground">
+          {formatDistanceToNow(time, { addSuffix: true })}
+        </span>
       </div>
     </div>
-  )
+  );
 }

@@ -1,0 +1,195 @@
+
+> my-v0-project@0.1.0 dev
+> next dev
+
+   ▲ Next.js 15.5.6
+   - Local:        http://localhost:3000
+   - Network:      http://172.20.10.5:3000
+   - Environments: .env
+
+ ✓ Starting...
+ ✓ Ready in 1541ms
+ ✓ Compiled /middleware in 199ms (243 modules)
+ ○ Compiling /pairs ...
+ ✓ Compiled /pairs in 1020ms (813 modules)
+Error fetching pairs: {
+  code: '42703',
+  details: null,
+  hint: null,
+  message: 'column hn_stat_arb_pairs.exchange does not exist'
+}
+ GET /pairs 200 in 1747ms
+ ○ Compiling /positions ...
+ ✓ Compiled /positions in 686ms (898 modules)
+Error fetching recent positions: {
+  code: '42703',
+  details: null,
+  hint: null,
+  message: 'column hn_stat_arb_pairs_1.exchange does not exist'
+}
+ GET /positions 200 in 1045ms
+Error fetching recent positions: {
+  code: '42703',
+  details: null,
+  hint: null,
+  message: 'column hn_stat_arb_pairs_1.exchange does not exist'
+}
+ GET /positions 200 in 248ms
+ ✓ Compiled /analytics in 291ms (887 modules)
+ GET /analytics 200 in 663ms
+ ✓ Compiled / in 213ms (894 modules)
+Error fetching pairs: {
+  code: '42703',
+  details: null,
+  hint: null,
+  message: 'column hn_stat_arb_pairs.regime_filter_enabled does not exist'
+}
+Error fetching correlations: {
+  code: '42703',
+  details: null,
+  hint: null,
+  message: 'column hn_correlations.coint_p_value does not exist'
+}
+Error fetching regime: {
+  code: '42703',
+  details: null,
+  hint: null,
+  message: 'column hn_regimes_1h.id does not exist'
+}
+Error fetching recent positions: {
+  code: '42703',
+  details: null,
+  hint: null,
+  message: 'column hn_stat_arb_pairs_1.exchange does not exist'
+}
+Error fetching pairs: {
+  code: '42703',
+  details: null,
+  hint: null,
+  message: 'column hn_stat_arb_pairs.exchange does not exist'
+}
+ GET / 200 in 1240ms
+ ✓ Compiled /_not-found in 366ms (899 modules)
+ GET / 404 in 517ms
+ ○ Compiling /_error ...
+ ✓ Compiled /_error in 1140ms (1239 modules)
+ GET /pairs 404 in 1456ms
+ ✓ Compiled in 659ms (1253 modules)
+ ✓ Compiled in 220ms (1253 modules)
+ ✓ Compiled in 238ms (1253 modules)
+ ⨯ ./lib/data-service.ts
+Error:   [31mx[0m 'import', and 'export' cannot be used outside of module code
+     ,-[[36;1;4m/Users/michael/hn_stat_arb_site/lib/data-service.ts[0m:390:1]
+ [2m387[0m |       `
+ [2m388[0m |       )
+ [2m389[0m | 
+ [2m390[0m | export async function getAllAlerts() {
+     : [35;1m^^^^^^[0m
+ [2m391[0m |   // Since no alerts table in the provided schema, return empty array for now
+ [2m392[0m |   // This could be implemented later when alerts functionality is added
+ [2m393[0m |   return [];
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./lib/data-service.ts
+./app/page.tsx
+ ⨯ ./lib/data-service.ts
+Error:   [31mx[0m 'import', and 'export' cannot be used outside of module code
+     ,-[[36;1;4m/Users/michael/hn_stat_arb_site/lib/data-service.ts[0m:390:1]
+ [2m387[0m |       `
+ [2m388[0m |       )
+ [2m389[0m | 
+ [2m390[0m | export async function getAllAlerts() {
+     : [35;1m^^^^^^[0m
+ [2m391[0m |   // Since no alerts table in the provided schema, return empty array for now
+ [2m392[0m |   // This could be implemented later when alerts functionality is added
+ [2m393[0m |   return [];
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./lib/data-service.ts
+./app/page.tsx
+ ⨯ ./lib/data-service.ts
+Error:   [31mx[0m 'import', and 'export' cannot be used outside of module code
+     ,-[[36;1;4m/Users/michael/hn_stat_arb_site/lib/data-service.ts[0m:390:1]
+ [2m387[0m |       `
+ [2m388[0m |       )
+ [2m389[0m | 
+ [2m390[0m | export async function getAllAlerts() {
+     : [35;1m^^^^^^[0m
+ [2m391[0m |   // Since no alerts table in the provided schema, return empty array for now
+ [2m392[0m |   // This could be implemented later when alerts functionality is added
+ [2m393[0m |   return [];
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./lib/data-service.ts
+./app/page.tsx
+ ⨯ ./lib/data-service.ts
+Error:   [31mx[0m 'import', and 'export' cannot be used outside of module code
+     ,-[[36;1;4m/Users/michael/hn_stat_arb_site/lib/data-service.ts[0m:390:1]
+ [2m387[0m |       `
+ [2m388[0m |       )
+ [2m389[0m | 
+ [2m390[0m | export async function getAllAlerts() {
+     : [35;1m^^^^^^[0m
+ [2m391[0m |   // Since no alerts table in the provided schema, return empty array for now
+ [2m392[0m |   // This could be implemented later when alerts functionality is added
+ [2m393[0m |   return [];
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./lib/data-service.ts
+./app/page.tsx
+ ⨯ ./lib/data-service.ts
+Error:   [31mx[0m 'import', and 'export' cannot be used outside of module code
+     ,-[[36;1;4m/Users/michael/hn_stat_arb_site/lib/data-service.ts[0m:390:1]
+ [2m387[0m |       `
+ [2m388[0m |       )
+ [2m389[0m | 
+ [2m390[0m | export async function getAllAlerts() {
+     : [35;1m^^^^^^[0m
+ [2m391[0m |   // Since no alerts table in the provided schema, return empty array for now
+ [2m392[0m |   // This could be implemented later when alerts functionality is added
+ [2m393[0m |   return [];
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./lib/data-service.ts
+./app/page.tsx
+ ⨯ ./lib/data-service.ts
+Error:   [31mx[0m 'import', and 'export' cannot be used outside of module code
+     ,-[[36;1;4m/Users/michael/hn_stat_arb_site/lib/data-service.ts[0m:390:1]
+ [2m387[0m |       `
+ [2m388[0m |       )
+ [2m389[0m | 
+ [2m390[0m | export async function getAllAlerts() {
+     : [35;1m^^^^^^[0m
+ [2m391[0m |   // Since no alerts table in the provided schema, return empty array for now
+ [2m392[0m |   // This could be implemented later when alerts functionality is added
+ [2m393[0m |   return [];
+     `----
+
+Caused by:
+    Syntax Error
+
+Import trace for requested module:
+./lib/data-service.ts
+./app/pairs/page.tsx
+ GET /pairs 500 in 1167ms
+ ○ Compiling /_error ...
