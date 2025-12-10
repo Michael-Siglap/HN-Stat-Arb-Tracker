@@ -1,26 +1,49 @@
-import { StatCard } from "@/components/stat-card"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { RegimeBadge } from "@/components/regime-badge"
-import { getDashboardStats, getRecentPositions, getRecentAlerts, getAllPairs } from "@/lib/data-service"
-import { TrendingUp, Activity, DollarSign, Target, AlertTriangle, GitCompare, BarChart3 } from "lucide-react"
-import { formatDistanceToNow } from "date-fns"
-import Link from "next/link"
+import { RegimeBadge } from "@/components/regime-badge";
+import { StatCard } from "@/components/stat-card";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  getAllPairs,
+  getDashboardStats,
+  getRecentAlerts,
+  getRecentPositions,
+} from "@/lib/data-service";
+import { formatDistanceToNow } from "date-fns";
+import {
+  Activity,
+  AlertTriangle,
+  BarChart3,
+  DollarSign,
+  GitCompare,
+  Target,
+  TrendingUp,
+} from "lucide-react";
+import Link from "next/link";
 
 export default async function DashboardPage() {
-  const stats = await getDashboardStats()
-  const recentPositions = await getRecentPositions(5)
-  const recentAlerts = await getRecentAlerts(5)
-  const allPairs = await getAllPairs()
-  const topPairs = allPairs.slice(0, 4)
+  const stats = await getDashboardStats();
+  const recentPositions = await getRecentPositions(5);
+  const recentAlerts = await getRecentAlerts(5);
+  const allPairs = await getAllPairs();
+  const topPairs = allPairs.slice(0, 4);
 
   return (
     <div className="container mx-auto p-6 space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard Overview</h1>
-          <p className="text-muted-foreground mt-1">Real-time statistical arbitrage monitoring and analytics</p>
+          <h1 className="text-3xl font-bold tracking-tight">
+            Dashboard Overview
+          </h1>
+          <p className="text-muted-foreground mt-1">
+            Real-time statistical arbitrage monitoring and analytics
+          </p>
         </div>
         <div className="flex items-center gap-2">
           <RegimeBadge regime={stats.currentRegime} />
@@ -95,28 +118,46 @@ export default async function DashboardPage() {
           <CardContent>
             <div className="space-y-4">
               {topPairs.map((pair) => (
-                <div key={pair.id} className="flex items-center justify-between">
+                <div
+                  key={pair.id}
+                  className="flex items-center justify-between"
+                >
                   <div className="flex items-center gap-3">
                     <div className="flex items-center gap-1 font-mono font-semibold">
-                      <span>{pair.symbol_a}</span>
+                      <span>{pair.symbol_1 || pair.asset_1}</span>
                       <span className="text-muted-foreground">/</span>
-                      <span>{pair.symbol_b}</span>
+                      <span>{pair.symbol_2 || pair.asset_2}</span>
                     </div>
-                    <RegimeBadge regime={pair.current_regime} />
+                    <RegimeBadge regime={pair.regime_consensus || "neutral"} />
                   </div>
                   <div className="flex items-center gap-4">
                     <div className="text-right">
-                      <div className="text-sm font-medium">${pair.total_pnl.toFixed(2)}</div>
-                      <div className="text-xs text-muted-foreground">{pair.win_rate.toFixed(0)}% win rate</div>
+                      <div className="text-sm font-medium">
+                        ${(pair.total_pnl || 0).toFixed(2)}
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        {pair.is_cointegrated
+                          ? "Cointegrated"
+                          : "Not cointegrated"}
+                      </div>
                     </div>
-                    <div className={`text-sm ${pair.last_z_score > 0 ? "text-green-400" : "text-red-400"}`}>
-                      Z: {pair.last_z_score.toFixed(2)}
+                    <div
+                      className={`text-sm ${
+                        (pair.latest_zscore || 0) > 0
+                          ? "text-green-400"
+                          : "text-red-400"
+                      }`}
+                    >
+                      Z: {(pair.latest_zscore || 0).toFixed(2)}
                     </div>
                   </div>
                 </div>
               ))}
             </div>
-            <Link href="/pairs" className="block mt-4 text-sm text-primary hover:underline">
+            <Link
+              href="/pairs"
+              className="block mt-4 text-sm text-primary hover:underline"
+            >
               View all pairs →
             </Link>
           </CardContent>
@@ -131,33 +172,46 @@ export default async function DashboardPage() {
           <CardContent>
             <div className="space-y-4">
               {recentAlerts.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">No recent alerts</div>
+                <div className="text-center py-8 text-muted-foreground">
+                  No recent alerts
+                </div>
               ) : (
                 recentAlerts.map((alert) => {
                   const severityColors = {
                     critical: "bg-red-500/10 text-red-400 border-red-500/20",
-                    warning: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
+                    warning:
+                      "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
                     info: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-                  }
+                  };
 
                   return (
                     <div key={alert.id} className="flex items-start gap-3">
-                      <Badge variant="outline" className={severityColors[alert.severity]}>
+                      <Badge
+                        variant="outline"
+                        className={severityColors[alert.severity]}
+                      >
                         {alert.severity}
                       </Badge>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium">{alert.message}</p>
                         <p className="text-xs text-muted-foreground mt-1">
-                          {formatDistanceToNow(new Date(alert.created_at), { addSuffix: true })}
+                          {formatDistanceToNow(new Date(alert.created_at), {
+                            addSuffix: true,
+                          })}
                         </p>
                       </div>
-                      {!alert.acknowledged && <div className="w-2 h-2 bg-red-500 rounded-full" />}
+                      {!alert.acknowledged && (
+                        <div className="w-2 h-2 bg-red-500 rounded-full" />
+                      )}
                     </div>
-                  )
+                  );
                 })
               )}
             </div>
-            <Link href="/alerts" className="block mt-4 text-sm text-primary hover:underline">
+            <Link
+              href="/alerts"
+              className="block mt-4 text-sm text-primary hover:underline"
+            >
               View all alerts →
             </Link>
           </CardContent>
@@ -175,58 +229,91 @@ export default async function DashboardPage() {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-border">
-                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Pair</th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">Status</th>
-                  <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">Entry Z</th>
-                  <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">Exit Z</th>
-                  <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">P&L</th>
-                  <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">Time</th>
+                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">
+                    Pair
+                  </th>
+                  <th className="text-left py-3 px-4 text-sm font-medium text-muted-foreground">
+                    Status
+                  </th>
+                  <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">
+                    Entry Z
+                  </th>
+                  <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">
+                    Exit Z
+                  </th>
+                  <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">
+                    P&L
+                  </th>
+                  <th className="text-right py-3 px-4 text-sm font-medium text-muted-foreground">
+                    Time
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {recentPositions.map((position) => (
-                  <tr key={position.id} className="border-b border-border/50 hover:bg-accent/50">
+                  <tr
+                    key={position.id}
+                    className="border-b border-border/50 hover:bg-accent/50"
+                  >
                     <td className="py-3 px-4">
                       <div className="font-mono font-semibold text-sm">
-                        {position.pair.symbol_a}/{position.pair.symbol_b}
+                        {position.symbol_1 || position.asset_1}/
+                        {position.symbol_2 || position.asset_2}
                       </div>
                     </td>
                     <td className="py-3 px-4">
                       <Badge
                         variant="outline"
                         className={
-                          position.status === "open"
+                          position.is_open
                             ? "bg-green-500/10 text-green-400 border-green-500/20"
                             : "bg-gray-500/10 text-gray-400 border-gray-500/20"
                         }
                       >
-                        {position.status}
+                        {position.is_open ? "open" : "closed"}
                       </Badge>
                     </td>
-                    <td className="py-3 px-4 text-right font-mono text-sm">{position.entry_z_score.toFixed(2)}</td>
                     <td className="py-3 px-4 text-right font-mono text-sm">
-                      {position.exit_z_score?.toFixed(2) || "-"}
+                      {(position.entry_zscore || 0).toFixed(2)}
+                    </td>
+                    <td className="py-3 px-4 text-right font-mono text-sm">
+                      {position.exit_zscore?.toFixed(2) || "-"}
                     </td>
                     <td
                       className={`py-3 px-4 text-right font-mono text-sm font-semibold ${
-                        (position.pnl || 0) >= 0 ? "text-green-400" : "text-red-400"
+                        ((position.is_open
+                          ? position.unrealized_pnl
+                          : position.realized_pnl) || 0) >= 0
+                          ? "text-green-400"
+                          : "text-red-400"
                       }`}
                     >
-                      {position.pnl ? `$${position.pnl.toFixed(2)}` : "-"}
+                      {position.is_open
+                        ? position.unrealized_pnl
+                          ? `$${position.unrealized_pnl.toFixed(2)}`
+                          : "-"
+                        : position.realized_pnl
+                        ? `$${position.realized_pnl.toFixed(2)}`
+                        : "-"}
                     </td>
                     <td className="py-3 px-4 text-right text-sm text-muted-foreground">
-                      {formatDistanceToNow(new Date(position.entry_time), { addSuffix: true })}
+                      {formatDistanceToNow(new Date(position.entry_time), {
+                        addSuffix: true,
+                      })}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <Link href="/positions" className="block mt-4 text-sm text-primary hover:underline">
+          <Link
+            href="/positions"
+            className="block mt-4 text-sm text-primary hover:underline"
+          >
             View all positions →
           </Link>
         </CardContent>
       </Card>
     </div>
-  )
+  );
 }

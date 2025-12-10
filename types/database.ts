@@ -1,69 +1,135 @@
 // Database types based on the HN Statistical Arbitrage schema
+// Updated to match actual Supabase table columns
+
+// ============================================
+// Core table types (matching actual schema)
+// ============================================
 
 export interface HnStatArbPair {
   id: string;
-  exchange: string;
-  symbol_1: string;
-  symbol_2: string;
-  is_active: boolean;
+  pair_name: string;
+  asset_1: string;
+  asset_2: string;
+  exchange_name: string;
+  lookback_window: number;
+  correlation_threshold: number;
+  cointegration_required: boolean;
   entry_zscore_threshold: number;
   exit_zscore_threshold: number;
   max_position_size: number;
-  lookback_window: number;
-  regime_filter_enabled: boolean;
+  stop_loss_zscore: number | null;
+  max_holding_days: number | null;
+  is_active: boolean;
+  strategy_id: string | null;
   created_at: string;
   updated_at: string;
+  // Aliases for component compatibility
+  symbol_1?: string;
+  symbol_2?: string;
+  exchange?: string;
 }
 
 export interface HnCorrelation {
   id: string;
   pair_id: string;
-  analysis_timestamp: string;
+  asset_1: string;
+  asset_2: string;
+  exchange_name: string;
   correlation: number;
+  correlation_p_value: number | null;
+  rolling_correlation_mean: number | null;
+  rolling_correlation_std: number | null;
   is_cointegrated: boolean;
-  coint_p_value: number;
+  cointegration_p_value: number | null;
   hedge_ratio: number;
-  half_life: number;
-  latest_zscore: number;
-  entry_threshold: number;
-  exit_threshold: number;
+  spread_mean: number | null;
+  spread_std: number | null;
+  latest_zscore: number | null;
+  half_life: number | null;
+  is_stationary: boolean | null;
+  adf_p_value: number | null;
+  analysis_window_days: number;
+  regime_consensus: string | null;
+  volatility_state: string | null;
+  trend_alignment: string | null;
+  regime_strength: number | null;
+  entry_threshold_original: number | null;
+  entry_threshold_adjusted: number | null;
+  exit_threshold_original: number | null;
+  exit_threshold_adjusted: number | null;
+  regime_filter_applied: boolean | null;
+  regime_filter_reason: string | null;
   created_at: string;
+  updated_at: string;
 }
 
 export interface HnStatArbPosition {
   id: string;
   pair_id: string;
-  is_open: boolean;
+  asset_1: string;
+  asset_2: string;
+  exchange_name: string;
+  position_side: "LONG_SPREAD" | "SHORT_SPREAD" | "NEUTRAL";
   entry_price_1: number;
   entry_price_2: number;
-  current_price_1: number;
-  current_price_2: number;
-  position_side: "long_spread" | "short_spread";
+  exit_price_1: number | null;
+  exit_price_2: number | null;
   quantity_1: number;
   quantity_2: number;
-  unrealized_pnl: number;
-  realized_pnl: number;
+  hedge_ratio: number;
+  entry_zscore: number;
+  exit_zscore: number | null;
   entry_time: string;
-  exit_time?: string;
+  exit_time: string | null;
+  realized_pnl: number | null;
+  unrealized_pnl: number | null;
+  max_favorable_pnl: number | null;
+  max_adverse_pnl: number | null;
+  is_open: boolean;
+  exit_reason: string | null;
+  entry_regime_consensus: string | null;
+  entry_volatility_state: string | null;
+  entry_trend_alignment: string | null;
+  entry_regime_strength: number | null;
+  current_regime_consensus: string | null;
+  current_volatility_state: string | null;
+  regime_changed: boolean | null;
+  created_at: string;
+  updated_at: string;
+  // Aliases for component compatibility
+  symbol_1?: string;
+  symbol_2?: string;
+  exchange?: string;
+}
+
+export interface HnRegime1h {
+  ts: string;
+  exchange_name: string;
+  asset_pair: string;
+  regime: string;
+  sma_trend: string;
+  sma_20: number;
+  sma_50: number;
+  rsi: number;
+  atr: number;
+  bb_width: number;
+  trend: string | null;
+  trend_strength: number | null;
+  volatility: string | null;
+  volatility_strength: number | null;
+  volume_state: string | null;
+  regime_confidence: number | null;
+  regime_duration_hours: number | null;
+  regime_stable: boolean | null;
+  regime_changed: boolean | null;
   created_at: string;
   updated_at: string;
 }
 
-export interface HnRegime1h {
-  id: string;
-  exchange: string;
-  symbol: string;
-  regime:
-    | "trending_up"
-    | "trending_down"
-    | "high_volatility"
-    | "low_volatility"
-    | "range_bound";
-  confidence: number;
-  timestamp: string;
-}
-
+// ============================================
 // Extended types for views and combined data
+// ============================================
+
 export interface PairWithCorrelation extends HnStatArbPair {
   correlation?: number;
   latest_zscore?: number;
@@ -73,6 +139,8 @@ export interface PairWithCorrelation extends HnStatArbPair {
   half_life?: number;
   entry_threshold?: number;
   exit_threshold?: number;
+  regime_consensus?: string | null;
+  volatility_state?: string | null;
   analysis_timestamp?: string;
   open_positions?: number;
   closed_positions?: number;
@@ -82,15 +150,19 @@ export interface PairWithCorrelation extends HnStatArbPair {
 export interface PositionWithPair extends HnStatArbPosition {
   hn_stat_arb_pairs?: {
     id: string;
-    exchange: string;
-    symbol_1: string;
-    symbol_2: string;
+    pair_name: string;
+    asset_1: string;
+    asset_2: string;
+    exchange_name: string;
     entry_zscore_threshold: number;
     exit_zscore_threshold: number;
     max_position_size: number;
     lookback_window: number;
-    regime_filter_enabled: boolean;
-  };
+    // Aliases for component compatibility
+    symbol_1?: string;
+    symbol_2?: string;
+    exchange?: string;
+  } | null;
 }
 
 export interface DashboardStats {
@@ -105,20 +177,21 @@ export interface DashboardStats {
   currentRegime: string;
 }
 
-// Enhanced analytics data structure
 export interface AnalyticsData {
   positions: PositionWithPair[];
   regimes: HnRegime1h[];
 }
 
-// Comprehensive pair details for individual pair views
 export interface PairDetails {
-  pair: HnStatArbPair | null;
+  pair: (HnStatArbPair & { symbol_1?: string; symbol_2?: string; exchange?: string }) | null;
   correlationHistory: HnCorrelation[];
   positionHistory: HnStatArbPosition[];
 }
 
+// ============================================
 // Alert types (for future implementation)
+// ============================================
+
 export interface Alert {
   id: string;
   alert_type:
@@ -130,76 +203,40 @@ export interface Alert {
   message: string;
   created_at: string;
   pairs?: {
-    symbol_1: string;
-    symbol_2: string;
+    asset_1: string;
+    asset_2: string;
   };
 }
 
-// Legacy types for compatibility (to be removed after component updates)
-export type MarketRegime =
-  | "trending"
-  | "mean_reverting"
-  | "volatile"
-  | "stable";
+// ============================================
+// Utility types
+// ============================================
+
+export type RegimeType = 
+  | "trending_up"
+  | "trending_down" 
+  | "high_volatility"
+  | "low_volatility"
+  | "range_bound"
+  | "mean_reverting";
+
+export type VolatilityState = "low" | "medium" | "high";
+
+export type PositionSide = "LONG_SPREAD" | "SHORT_SPREAD" | "NEUTRAL";
+
+export type ExitReason = 
+  | "take_profit"
+  | "stop_loss"
+  | "regime_change"
+  | "max_holding_days"
+  | "manual"
+  | "signal_exit";
+
+// ============================================
+// Legacy types for backward compatibility
+// ============================================
+
+export type MarketRegime = "trending" | "mean_reverting" | "volatile" | "stable";
 export type PositionStatus = "open" | "closed";
 export type AlertSeverity = "info" | "warning" | "critical";
 export type AlertType = "z_score" | "correlation" | "position" | "regime";
-
-// Legacy interfaces for backward compatibility
-export interface Pair {
-  id: string;
-  symbol_a: string;
-  symbol_b: string;
-  hedge_ratio: number;
-  half_life: number;
-  last_z_score: number;
-  is_active: boolean;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface Correlation {
-  id: string;
-  pair_id: string;
-  timestamp: string;
-  correlation: number;
-  z_score: number;
-  is_cointegrated: boolean;
-  p_value: number;
-  hedge_ratio: number;
-  half_life: number;
-  created_at: string;
-}
-
-export interface Position {
-  id: string;
-  pair_id: string;
-  status: PositionStatus;
-  side: "long" | "short";
-  entry_price: number;
-  current_price: number;
-  quantity: number;
-  pnl: number;
-  entry_time: string;
-  exit_time?: string;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface PairWithStats {
-  id: string;
-  symbol_a: string;
-  symbol_b: string;
-  current_correlation: number;
-  last_z_score: number;
-  hedge_ratio: number;
-  half_life: number;
-  total_pnl: number;
-  win_rate: number;
-  total_positions: number;
-  open_positions: number;
-  current_regime: MarketRegime;
-  is_active: boolean;
-  created_at: string;
-  updated_at: string;
-}

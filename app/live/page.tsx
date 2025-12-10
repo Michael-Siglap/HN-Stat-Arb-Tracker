@@ -10,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { getAllPairs } from "@/lib/data-service";
+import { getAllPairsClient } from "@/lib/data-service-client";
 import { formatDistanceToNow } from "date-fns";
 import { Activity, RefreshCw, TrendingDown, TrendingUp } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -25,7 +25,7 @@ export default function LiveMonitorPage() {
   useEffect(() => {
     const fetchPairs = async () => {
       try {
-        const pairsData = await getAllPairs();
+        const pairsData = await getAllPairsClient();
         setPairs(pairsData);
       } catch (error) {
         console.error("Failed to fetch pairs:", error);

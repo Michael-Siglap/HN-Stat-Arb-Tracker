@@ -250,6 +250,9 @@ function PositionsTable({ positions }: { positions: any[] }) {
                 new Date(position.entry_time).getTime()
               : Date.now() - new Date(position.entry_time).getTime();
             const hours = Math.floor(duration / (1000 * 60 * 60));
+            const pnl = position.is_open
+              ? position.unrealized_pnl || 0
+              : position.realized_pnl || 0;
 
             return (
               <tr
@@ -258,54 +261,55 @@ function PositionsTable({ positions }: { positions: any[] }) {
               >
                 <td className="py-3 px-4">
                   <div className="font-mono font-semibold text-sm">
-                    {position.pair.symbol_a}/{position.pair.symbol_b}
+                    {position.symbol_1 || position.asset_1}/
+                    {position.symbol_2 || position.asset_2}
                   </div>
                 </td>
                 <td className="py-3 px-4">
                   <Badge
                     variant="outline"
                     className={
-                      position.status === "open"
+                      position.is_open
                         ? "bg-green-500/10 text-green-400 border-green-500/20"
                         : "bg-gray-500/10 text-gray-400 border-gray-500/20"
                     }
                   >
-                    {position.status}
+                    {position.is_open ? "open" : "closed"}
                   </Badge>
                 </td>
                 <td className="py-3 px-4 text-right">
                   <div className="flex items-center justify-end gap-1">
-                    {position.entry_z_score > 0 ? (
+                    {(position.entry_zscore || 0) > 0 ? (
                       <TrendingUp className="w-3 h-3 text-green-400" />
                     ) : (
                       <TrendingDown className="w-3 h-3 text-red-400" />
                     )}
                     <span className="font-mono text-sm">
-                      {position.entry_z_score.toFixed(2)}
+                      {(position.entry_zscore || 0).toFixed(2)}
                     </span>
                   </div>
                 </td>
                 <td className="py-3 px-4 text-right font-mono text-sm">
-                  {position.exit_z_score?.toFixed(2) || "-"}
+                  {position.exit_zscore?.toFixed(2) || "-"}
                 </td>
                 <td className="py-3 px-4 text-right font-mono text-sm">
-                  {position.quantity_a}
+                  {position.quantity_1 || 0}
                 </td>
                 <td className="py-3 px-4 text-right font-mono text-sm">
-                  {position.quantity_b}
+                  {position.quantity_2 || 0}
                 </td>
                 <td className="py-3 px-4 text-right font-mono text-sm">
-                  ${position.entry_price_a.toLocaleString()}
+                  ${(position.entry_price_1 || 0).toLocaleString()}
                 </td>
                 <td className="py-3 px-4 text-right font-mono text-sm">
-                  ${position.entry_price_b.toLocaleString()}
+                  ${(position.entry_price_2 || 0).toLocaleString()}
                 </td>
                 <td
                   className={`py-3 px-4 text-right font-mono text-sm font-semibold ${
-                    (position.pnl || 0) >= 0 ? "text-green-400" : "text-red-400"
+                    pnl >= 0 ? "text-green-400" : "text-red-400"
                   }`}
                 >
-                  {position.pnl ? `$${position.pnl.toFixed(2)}` : "-"}
+                  {pnl !== 0 ? `$${pnl.toFixed(2)}` : "-"}
                 </td>
                 <td className="py-3 px-4 text-right text-sm text-muted-foreground">
                   {hours}h

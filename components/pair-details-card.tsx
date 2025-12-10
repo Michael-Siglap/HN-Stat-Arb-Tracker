@@ -51,10 +51,11 @@ export function PairDetailsCard({ pair }: PairDetailsCardProps) {
         <div className="flex items-center justify-between">
           <div>
             <CardTitle className="font-mono text-xl">
-              {pair.symbol_a}/{pair.symbol_b}
+              {pair.symbol_1}/{pair.symbol_2}
             </CardTitle>
             <CardDescription className="mt-1">
-              {pair.total_positions} positions • {pair.open_positions} open
+              {pair.total_positions || 0} positions • {pair.open_positions || 0}{" "}
+              open
             </CardDescription>
           </div>
           <RegimeBadge regime={pair.current_regime} />
@@ -66,32 +67,32 @@ export function PairDetailsCard({ pair }: PairDetailsCardProps) {
           <div>
             <div className="text-xs text-muted-foreground">Current Z-Score</div>
             <div className="flex items-center gap-1 mt-1">
-              {pair.last_z_score > 0 ? (
+              {(pair.last_z_score || 0) > 0 ? (
                 <TrendingUp className="w-4 h-4 text-green-400" />
               ) : (
                 <TrendingDown className="w-4 h-4 text-red-400" />
               )}
               <span className="text-lg font-bold font-mono">
-                {pair.last_z_score.toFixed(2)}
+                {(pair.last_z_score || 0).toFixed(2)}
               </span>
             </div>
           </div>
           <div>
             <div className="text-xs text-muted-foreground">Correlation</div>
             <div className="text-lg font-bold font-mono mt-1">
-              {pair.current_correlation.toFixed(3)}
+              {(pair.current_correlation || 0).toFixed(3)}
             </div>
           </div>
           <div>
             <div className="text-xs text-muted-foreground">Hedge Ratio</div>
             <div className="text-lg font-bold font-mono mt-1">
-              {pair.hedge_ratio.toFixed(2)}
+              {(pair.hedge_ratio || 0).toFixed(2)}
             </div>
           </div>
           <div>
             <div className="text-xs text-muted-foreground">Half-Life</div>
             <div className="text-lg font-bold font-mono mt-1">
-              {pair.half_life.toFixed(1)}h
+              {(pair.half_life || 0).toFixed(1)}h
             </div>
           </div>
         </div>
@@ -103,16 +104,16 @@ export function PairDetailsCard({ pair }: PairDetailsCardProps) {
               <div className="text-xs text-muted-foreground">Total P&L</div>
               <div
                 className={`text-lg font-bold font-mono mt-1 ${
-                  pair.total_pnl >= 0 ? "text-green-400" : "text-red-400"
+                  (pair.total_pnl || 0) >= 0 ? "text-green-400" : "text-red-400"
                 }`}
               >
-                ${pair.total_pnl.toFixed(2)}
+                ${(pair.total_pnl || 0).toFixed(2)}
               </div>
             </div>
             <div>
               <div className="text-xs text-muted-foreground">Win Rate</div>
               <div className="text-lg font-bold font-mono mt-1">
-                {pair.win_rate.toFixed(0)}%
+                {(pair.win_rate || 0).toFixed(0)}%
               </div>
             </div>
           </div>
